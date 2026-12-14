@@ -233,9 +233,8 @@ impl Workbench {
         if self.find_input_keeps_arrow(keystroke, window) {
             return;
         }
-        // GPUI on Linux names keys that have no VS Code key code ("divide", "add", "subtract", "multiply" from the
-        // numpad, "aacute" from a dead key composition). They are not modifiers: the terminal still types their
-        // character, as xterm.js does from the keypress.
+        // GPUI on Linux names a dead key composition after its composed keysym ("aacute"), which has no VS Code key
+        // code. It is not a modifier: the terminal still types its character, as xterm.js does from the keypress.
         if chord.is_modifier_key() && !is_modifier_name(keystroke) && self.keybindings.chords.is_empty() && self.terminal_key(keystroke, &Resolution::NoMatchingKb, window, cx) {
             cx.stop_propagation();
             return;

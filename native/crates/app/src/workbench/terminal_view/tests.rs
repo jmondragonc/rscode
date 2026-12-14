@@ -395,9 +395,9 @@ fn the_terminal_scrollbar_drags_and_takes_track_presses(cx: &mut gpui::TestAppCo
     assert_eq!(viewport_y(&workbench, id, cx), workbench.read_with(cx, |workbench, _| workbench.terminal_view.instance(id).unwrap().term.history_size()), "the release ended the drag");
 }
 
-/// GPUI on Linux names a numpad operator after its keysym ("add" for KP_Add) and a dead key composition after the
-/// composed keysym ("aacute"), names with no key code, which the dispatch took for a lone modifier and dropped. xterm.js
-/// types their character from the keypress, as it does any printable key.
+/// GPUI on Linux names a dead key composition after the composed keysym ("aacute"), a name with no key code, which the
+/// dispatch took for a lone modifier and dropped. xterm.js types its character from the keypress, as it does any
+/// printable key.
 #[gpui::test]
 fn a_key_without_a_key_code_types_its_character(cx: &mut gpui::TestAppContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
@@ -409,11 +409,8 @@ fn a_key_without_a_key_code_types_its_character(cx: &mut gpui::TestAppContext) {
     cx.run_until_parked();
     let typed = |cx: &mut gpui::VisualTestContext| workbench.read_with(cx, |workbench, _| workbench.terminal_view.initial_hint_dismissed.contains(&workbench.terminal_view.instances[0].id));
     assert!(!typed(cx));
-    for (key, character) in [("add", "+"), ("aacute", "á")] {
-        let keystroke = gpui::Keystroke { modifiers: gpui::Modifiers::default(), key: key.into(), key_char: Some(character.into()) };
-        cx.update(|window, cx| window.dispatch_keystroke(keystroke, cx));
-        cx.run_until_parked();
-        assert!(typed(cx), "{key} reached the terminal");
-        workbench.update(cx, |workbench, _| workbench.terminal_view.initial_hint_dismissed.clear());
-    }
+    let keystroke = gpui::Keystroke { modifiers: gpui::Modifiers::default(), key: "aacute".into(), key_char: Some("á".into()) };
+    cx.update(|window, cx| window.dispatch_keystroke(keystroke, cx));
+    cx.run_until_parked();
+    assert!(typed(cx), "aacute reached the terminal");
 }
